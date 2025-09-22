@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>🦇 Batman vs Joker — Gotham Hand Cricket</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Jolly+Lodger&family=Orbitron:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    /* -- General Gotham styling (rugged, dark) -- */
+    :root{
+      --bg1:#070707;
+      --bg2:#0b0b0b;
+      --accent:#b30000; /* blood red */
+      --muted:#a8a8a8;
+      --panel:#111;
+      --panel-border:#222;
+      --btn-bg:#161616;
+      --btn-border:#333;
+    }
+
+    html,body{height:100%;margin:0;}
+    body{
+      min-height:100%;
+      background: radial-gradient(circle at 30% 20%, #060606 0%, #000000 60%);
+      color:var(--muted);
+      font-family:"Orbitron", sans-serif;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px;
+    }
+
+    .wrap{
+      width:880px;
+      max-width:95%;
+    }
+
+    header{
+      text-align:center;
+      margin-bottom:18px;
+    }
+    h1{
+      font-size:36px;
+      margin:0;
+      letter-spacing:2px;
+      color:var(--accent);
+      text-shadow:2px 2px 8px rgba(0,0,0,0.9);
+    }
+    .sub{color:#8f8f8f; margin-top:6px; font-size:13px;}
+
+    /* Controls / Difficulty */
+    .controls{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      margin:16px 0 22px;
+      flex-wrap:wrap;
+    }
+    .levelbtn{
+      background:var(--btn-bg);
+      border:2px solid var(--btn-border);
+      color:var(--muted);
+      padding:10px 16px;
+      font-size:14px;
+      border-radius:8px;
+      cursor:pointer;
+      transition:all .15s ease;
+      min-width:110px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+    .levelbtn:hover{ background:#241212; color:#fff; box-shadow:0 0 8px rgba(179,0,0,0.18); }
+
+    /* Scoreboard */
+    .scoreboard{
+      background:var(--panel);
+      border:2px solid var(--panel-border);
+      padding:18px;
+      border-radius:12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+    }
+    .score-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .side{
+      flex:1 1 180px;
+      min-width:160px;
+      text-align:left;
+    }
+    .center{
+      flex:2 1 300px;
+      text-align:center;
+    }
+    .batman{ color:#dcdcdc; font-weight:700; font-size:16px; }
+    .joker{ font-family:'Jolly Lodger', cursive; color:#39ff14; font-size:18px; text-shadow:0 0 8px rgba(57,255,20,0.08); }
+
+    .score{
+      font-size:18px;
+      margin:6px 0;
+      color:var(--muted);
+    }
+    .target{ color:var(--muted); margin-top:6px; font-size:14px; }
+
+    .status{
+      margin-top:10px;
+      font-size:15px;
+      color:#bfbfbf;
+      min-height:36px;
+    }
+
+    /* hand buttons */
+    .hands {
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin-top:18px;
+      flex-wrap:wrap;
+    }
+    .hand-btn{
+      background:var(--btn-bg);
+      border:2px solid var(--btn-border);
+      color:#fff;
+      padding:10px 14px;
+      border-radius:10px;
+      min-width:72px;
+      min-height:64px;
+      font-size:22px;
+      cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .hand-btn:hover{ transform:translateY(-6px); box-shadow:0 10px 30px rgba(0,0,0,0.6); }
+
+    /* SVG hand sizing */
+    .hand-icon{
+      width:1.6em;
+      height:1.6em;
+      vertical-align:middle;
+      display:inline-block;
+    }
+
+    .winner{
+      margin-top:16px;
+      font-size:20px;
+      color:var(--accent);
+      font-weight:700;
+      text-align:center;
+    }
+
+    /* small responsive */
+    @media (max-width:520px){
+      .hand-btn{ min-width:56px; min-height:54px; font-size:20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="font-size:44px; line-height:1;">🦇</div>
+      <h1>Batman vs Joker — Gotham Hand Cricket</h1>
+      <div class="sub">Rugged Gotham style — select a difficulty & play with hand icons</div>
+    </header>
+
+    <div class="controls">
+      <button class="levelbtn" onclick="setLevel('easy')">Easy</button>
+      <button class="levelbtn" onclick="setLevel('medium')">Medium</button>
+      <button class="levelbtn" onclick="setLevel('impossible')">Impossible</button>
+      <button class="levelbtn" onclick="setLevel('god')">God Level</button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-row">
+        <div class="side">
+          <div class="batman" id="batmanLabel">Batman Score: <span id="batmanScore">0</span></div>
+        </div>
+
+        <div class="center">
+          <div id="innings" style="font-weight:700; color:#d0d0d0;">🦇 Batman Batting First</div>
+          <div id="target" class="target">Target: --</div>
+          <div id="status" class="status">Choose your strike...</div>
+        </div>
+
+        <div class="side" style="text-align:right;">
+          <div class="joker" id="jokerLabel">Joker Score: <span id="jokerScore">0</span></div>
+        </div>
+      </div>
+
+      <!-- hand buttons -->
+      <div class="hands" id="controls">
+        <!-- buttons injected by JS -->
+      </div>
+
+      <div class="winner" id="winner"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ---- Emoji / SVG mapping ----
+       1: ☝🏿  (one finger up)
+       2: ✌🏿  (two fingers)
+       3: 🤟🏿  (three fingers)
+       4: custom SVG -> four fingers up, thumb folded (black)
+       5: 🖐🏿  (five fingers)
+       6: 👍🏿  (thumbs up)
+    */
+
+    // NOTE: SVG string for '4' (four fingers up, thumb folded down)
+    const fourFingerSVG = `
+      <svg class="hand-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="#000000">
+          <!-- four fingers (left-to-right) -->
+          <rect x="7"  y="6" rx="3" ry="3" width="7" height="30"/>
+          <rect x="16" y="6" rx="3" ry="3" width="7" height="30"/>
+          <rect x="25" y="6" rx="3" ry="3" width="7" height="30"/>
+          <rect x="34" y="6" rx="3" ry="3" width="7" height="30"/>
+          <!-- palm -->
+          <rect x="9" y="30" rx="5" ry="5" width="32" height="22"/>
+          <!-- thumb folded down (on left side), small rounded rectangle rotated a bit -->
+          <rect x="-1" y="38" rx="3" ry="3" width="10" height="8" transform="rotate(-30 4 42)"/>
+        </g>
+      </svg>`;
+
+    const emojiMap = {
+      1: '☝🏿',
+      2: '✌🏿',
+      3: '🤟🏿',
+      4: fourFingerSVG,
+      5: '🖐🏿',
+      6: '👍🏿'
+    };
+
+    // Game state
+    let batmanScore = 0;
+    let jokerScore = 0;
+    let isBatmanBatting = true;
+    let gameOver = false;
+    let target = null;
+    let difficulty = 'easy';
+
+    const statusEl = document.getElementById('status');
+    const batmanScoreEl = document.getElementById('batmanScore');
+    const jokerScoreEl = document.getElementById('jokerScore');
+    const inningsEl = document.getElementById('innings');
+    const targetEl = document.getElementById('target');
+    const winnerEl = document.getElementById('winner');
+    const controlsDiv = document.getElementById('controls');
+
+    // create 1..6 buttons with hand icons (use innerHTML so SVG works)
+    for(let i=1;i<=6;i++){
+      const b = document.createElement('button');
+      b.className = 'hand-btn';
+      b.innerHTML = emojiMap[i] || i;
+      b.setAttribute('data-val', i);
+      b.onclick = () => playTurn(i);
+      controlsDiv.appendChild(b);
+    }
+
+    function setLevel(lvl){
+      difficulty = lvl;
+      statusEl.innerHTML = `Mode: <strong>${lvl.toUpperCase()}</strong>`;
+      // reset small state (optional)
+      resetMatch();
+    }
+
+    function resetMatch(){
+      batmanScore = 0;
+      jokerScore = 0;
+      isBatmanBatting = true;
+      gameOver = false;
+      target = null;
+      batmanScoreEl.innerText = '0';
+      jokerScoreEl.innerText = '0';
+      targetEl.innerText = 'Target: --';
+      inningsEl.innerText = '🦇 Batman Batting First';
+      winnerEl.innerText = '';
+    }
+
+    // computer/joker strategy based on difficulty (returns number 1..6)
+    function jokerPlay(batmanChoice){
+      if(difficulty === 'easy'){
+        return Math.floor(Math.random()*6)+1;
+      }
+      if(difficulty === 'medium'){
+        // sometimes tries to avoid your number (so less likely to get you out when batting), or tries to copy when bowling
+        return Math.random()<0.5 ? Math.floor(Math.random()*6)+1 : ((batmanChoice % 6) + 1);
+      }
+      if(difficulty === 'impossible'){
+        // more often tries to pick your number (to get you out)
+        return Math.random()<0.6 ? batmanChoice : Math.floor(Math.random()*6)+1;
+      }
+      if(difficulty === 'god'){
+        // always picks your number => practically always outs
+        return batmanChoice;
+      }
+      return Math.floor(Math.random()*6)+1;
+    }
+
+    function playTurn(choice){
+      if(gameOver) return;
+
+      const jokerChoice = jokerPlay(choice);
+
+      // show both icons (use innerHTML because 4 is SVG)
+      const batmanIcon = emojiMap[choice];
+      const jokerIcon = emojiMap[jokerChoice];
+
+      // Update status
+      statusEl.innerHTML = `<span class="batman">Batman: </span> ${batmanIcon} &nbsp;&nbsp; | &nbsp;&nbsp; <span class="joker">Joker: </span> ${jokerIcon}`;
+
+      if(isBatmanBatting){
+        // Batman is batting; joker bowls (jokerChoice is bowl)
+        if(choice === jokerChoice){
+          // OUT
+          statusEl.innerHTML += `<br>💀 Batman is OUT!`;
+          target = batmanScore + 1;
+          targetEl.innerText = `Target: ${target}`;
+          isBatmanBatting = false;
+          inningsEl.innerText = '🤡 Joker Batting Now';
+        } else {
+          batmanScore += choice;
+          batmanScoreEl.innerText = batmanScore;
+        }
+      } else {
+        // Joker batting; player bowls (choice is bowl)
+        if(choice === jokerChoice){
+          statusEl.innerHTML += `<br>💥 Joker is OUT!`;
+          endGame();
+        } else {
+          jokerScore += jokerChoice;
+          jokerScoreEl.innerText = jokerScore;
+          if(jokerScore >= target){
+            endGame();
+          }
+        }
+      }
+    }
+
+    function endGame(){
+      gameOver = true;
+      if(batmanScore > jokerScore){
+        winnerEl.innerText = `🦇 Batman wins Gotham by ${batmanScore - jokerScore} runs`;
+      } else if(jokerScore > batmanScore){
+        winnerEl.innerText = `🤡 Joker wins Gotham by ${jokerScore - batmanScore} runs`;
+      } else {
+        winnerEl.innerText = `☯️ It's a tie — Gotham is unsettled`;
+      }
+      statusEl.innerText = 'Game Over';
+    }
+
+    // initialize default state
+    resetMatch();
+  </script>
+</body>
+</html>
